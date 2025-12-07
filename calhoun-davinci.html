@@ -3,16 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donald Calhoun — Sacred Geometry</title>
+    <title>Donald Calhoun — WaveHelix Codex</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inconsolata:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inconsolata:wght@300;400&display=swap');
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         :root {
             --void: #0A0E27;
             --deep-space: #0B1C2D;
@@ -23,1964 +18,501 @@
             --vellum: #f5f2ed;
             --quartz: #faf8f3;
             --gold: #d4af37;
-            --copper: #c9a961;
             --bronze: #b8956a;
+            --shadow: rgba(0, 0, 0, 0.25);
         }
+
+        * { box-sizing: border-box; }
 
         body {
+            margin: 0;
             font-family: 'EB Garamond', Georgia, serif;
-            background: #0B1C2D;
+            background: radial-gradient(circle at 20% 20%, rgba(0, 217, 255, 0.1), transparent 40%),
+                        radial-gradient(circle at 80% 10%, rgba(167, 139, 250, 0.12), transparent 35%),
+                        radial-gradient(circle at 60% 70%, rgba(0, 255, 136, 0.08), transparent 40%),
+                        var(--deep-space);
             color: var(--vellum);
+            min-height: 100vh;
+        }
+
+        header {
+            position: relative;
+            padding: 4rem 8vw 2rem;
+            border-bottom: 1px solid rgba(245, 242, 237, 0.12);
             overflow: hidden;
-            cursor: crosshair;
-            position: relative;
         }
 
-        .grid-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
+        header::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 10%, rgba(212, 175, 55, 0.25), transparent 40%);
             opacity: 0.35;
-        }
-
-        .architectural-sketch {
-            position: fixed;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
             pointer-events: none;
-            opacity: 0.25;
         }
 
-        #canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+        .grid { position: fixed; inset: 0; pointer-events: none; opacity: 0.35; z-index: 0; }
+        .grid canvas { width: 100%; height: 100%; display: block; }
+
+        .meta {
+            position: relative;
             z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            align-items: center;
         }
 
-        .parchment-texture {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            background: 
-                radial-gradient(ellipse at 20% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 70%, rgba(184, 149, 106, 0.06) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        .interface {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        .manuscript-border {
-            position: absolute;
-            inset: 2rem;
-            border: 1px solid rgba(245, 242, 237, 0.15);
-            pointer-events: none;
-        }
-
-        .identity {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: all;
-        }
-
-        .identity.inscribed {
-            top: 5rem;
-            left: 5rem;
-            transform: translate(0, 0);
-        }
-
-        .name {
-            font-size: 1.8rem;
-            font-weight: 300;
-            letter-spacing: 0.15em;
-            color: transparent;
-            margin-bottom: 0.3rem;
-            cursor: pointer;
-            transition: all 0.4s;
-            position: relative;
-            -webkit-text-stroke: 0.8px rgba(245, 242, 237, 0.5);
-            text-stroke: 0.8px rgba(245, 242, 237, 0.5);
-            font-family: 'EB Garamond', Georgia, serif;
-            opacity: 0.6;
-        }
-
-        .name:hover {
-            -webkit-text-stroke: 0.8px rgba(0, 217, 255, 0.7);
-            text-stroke: 0.8px rgba(0, 217, 255, 0.7);
-            filter: drop-shadow(0 0 8px rgba(0, 217, 255, 0.3));
-            opacity: 0.9;
-        }
-
-        .name::before {
-            content: attr(data-text);
-            position: absolute;
-            left: -1px;
-            top: -1px;
-            -webkit-text-stroke: 0.3px rgba(0, 255, 136, 0.15);
-            text-stroke: 0.3px rgba(0, 255, 136, 0.15);
-            z-index: -1;
-        }
-
-        .name::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 100%;
-            height: 0.5px;
-            background: linear-gradient(to right, 
-                transparent, 
-                rgba(0, 217, 255, 0.3) 20%, 
-                rgba(0, 255, 136, 0.3) 50%,
-                rgba(167, 139, 250, 0.3) 80%, 
-                transparent);
-            box-shadow: 0 0 5px rgba(0, 217, 255, 0.3);
-        }
-
-        .identity.inscribed .name {
-            font-size: 1.2rem;
-        }
-
-        .sigil {
-            font-size: 1.5rem;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            color: transparent;
-            opacity: 1;
-            font-weight: 300;
-            transition: all 0.5s;
-            -webkit-text-stroke: 1.2px rgba(0, 217, 255, 0.8);
-            text-stroke: 1.2px rgba(0, 217, 255, 0.8);
-            filter: drop-shadow(0 0 15px rgba(0, 217, 255, 0.4));
-            margin-bottom: 1rem;
-        }
-
-        .philosophy {
-            font-size: 1rem;
-            line-height: 1.9;
-            max-width: 600px;
-            color: rgba(245, 242, 237, 0.8);
-            font-weight: 300;
-            font-style: italic;
-            opacity: 0;
-            transition: opacity 0.8s 0.3s;
-            text-align: center;
-        }
-
-        .identity.inscribed .philosophy {
-            opacity: 0;
-        }
-
-        .identity:not(.inscribed) .philosophy {
-            opacity: 1;
-        }
-
-        .identity.inscribed .sigil {
-            opacity: 0;
-            display: none;
-        }
-
-        .proportions {
-            position: absolute;
-            top: 50%;
-            right: 0;
-            transform: translateY(-50%);
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.8s;
-            width: 350px;
-            height: 400px;
-        }
-
-        .proportions.visible {
-            opacity: 1;
-            pointer-events: all;
-            right: 4rem;
-        }
-
-        .map-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* Map paths connecting nodes */
-        .map-path {
-            position: absolute;
-            stroke: rgba(212, 175, 55, 0.4);
-            fill: none;
-            pointer-events: none;
-        }
-
-        /* Navigation nodes as map locations */
-        .ratio {
-            position: absolute;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .ratio::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 12px;
-            height: 12px;
-            background: transparent;
-            border: 2px solid rgba(0, 217, 255, 0.6);
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
-        }
-
-        .ratio:hover::before,
-        .ratio.active::before {
-            background: rgba(0, 255, 136, 0.8);
-            border-color: rgba(0, 255, 136, 0.9);
-            box-shadow: 
-                0 0 20px rgba(0, 255, 136, 0.8),
-                inset 0 0 10px rgba(0, 255, 136, 0.5);
-            width: 16px;
-            height: 16px;
-        }
-
-        .ratio-label {
-            position: absolute;
-            top: 25px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.75rem;
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Inconsolata', monospace;
             letter-spacing: 0.2em;
             text-transform: uppercase;
-            color: transparent;
-            transition: all 0.3s ease;
-            font-weight: 300;
-            -webkit-text-stroke: 0.6px rgba(0, 217, 255, 0.7);
-            text-stroke: 0.6px rgba(0, 217, 255, 0.7);
-            white-space: nowrap;
+            color: var(--electric-cyan);
+            border: 1px solid rgba(0, 217, 255, 0.4);
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.25);
         }
 
-        .ratio:hover .ratio-label {
-            -webkit-text-stroke: 0.8px rgba(0, 255, 136, 0.9);
-            text-stroke: 0.8px rgba(0, 255, 136, 0.9);
-            filter: drop-shadow(0 0 12px rgba(0, 255, 136, 0.6));
+        h1 {
+            margin: 0.4rem 0 0.2rem;
+            font-size: clamp(2.1rem, 4vw, 3rem);
+            letter-spacing: 0.08em;
+            font-weight: 500;
         }
 
-        /* Map title */
-        .map-title {
-            position: absolute;
-            top: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.7rem;
-            letter-spacing: 0.3em;
-            text-transform: uppercase;
-            color: transparent;
-            -webkit-text-stroke: 0.5px rgba(155, 168, 179, 0.5);
-            text-stroke: 0.5px rgba(155, 168, 179, 0.5);
+        .subtitle {
+            font-size: 1.1rem;
+            color: rgba(245, 242, 237, 0.8);
+            max-width: 720px;
+            line-height: 1.7;
         }
 
-        .codex {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 85%;
-            max-width: 1200px;
-            max-height: 85vh;
-            overflow-y: auto;
-            padding: 4rem;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.6s;
-            background: rgba(15, 28, 40, 0.95);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            box-shadow: 
-                0 30px 90px rgba(0, 0, 0, 0.5),
-                inset 0 0 100px rgba(212, 175, 55, 0.05);
-        }
-
-        .codex.visible {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .codex::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .codex::-webkit-scrollbar-track {
-            background: rgba(212, 175, 55, 0.1);
-        }
-
-        .codex::-webkit-scrollbar-thumb {
-            background: rgba(212, 175, 55, 0.4);
-            border-radius: 4px;
-        }
-
-        .codex::-webkit-scrollbar-thumb:hover {
-            background: rgba(212, 175, 55, 0.6);
-        }
-
-        .codex-title {
-            font-size: 2.8rem;
-            font-weight: 400;
-            margin-bottom: 2.5rem;
-            color: var(--vellum);
-            letter-spacing: 0.05em;
-            position: relative;
-            padding-bottom: 1rem;
-            -webkit-text-stroke: 0.5px rgba(245, 242, 237, 0.3);
-            text-stroke: 0.5px rgba(245, 242, 237, 0.3);
-        }
-
-        .codex-title::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 80px;
-            height: 2px;
-            background: linear-gradient(to right, var(--gold), transparent);
-            box-shadow: 0 0 10px var(--gold);
-        }
-
-        .theorem {
-            font-size: 1.3rem;
-            line-height: 2;
-            color: rgba(245, 242, 237, 0.9);
-            font-weight: 300;
-            margin-bottom: 2.5rem;
-        }
-
-        .study {
-            margin: 3rem 0;
-            padding: 2rem;
-            background: rgba(255, 255, 255, 0.03);
-            border-left: 2px solid rgba(212, 175, 55, 0.5);
-            transition: all 0.4s ease;
-            position: relative;
-        }
-
-        .study::before {
-            content: '';
-            position: absolute;
-            left: -2px;
-            top: 0;
-            width: 2px;
-            height: 0;
-            background: var(--gold);
-            transition: height 0.4s ease;
-            box-shadow: 0 0 10px var(--gold);
-        }
-
-        .study:hover::before {
-            height: 100%;
-        }
-
-        .study:hover {
-            background: rgba(212, 175, 55, 0.08);
-            transform: translateX(6px);
-        }
-
-        .study-notation {
-            font-family: 'Inconsolata', monospace;
-            font-size: 0.7rem;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: rgba(212, 175, 55, 0.7);
-            margin-bottom: 0.8rem;
-        }
-
-        .study-title {
-            font-size: 1.7rem;
-            font-weight: 400;
-            color: var(--vellum);
-            margin-bottom: 1rem;
-        }
-
-        .study-observation {
-            font-size: 1.05rem;
-            line-height: 1.9;
-            color: rgba(245, 242, 237, 0.85);
-            font-weight: 300;
-        }
-
-        .meditation {
-            margin: 2rem 0;
-            padding-left: 2rem;
-            border-left: 1px solid rgba(212, 175, 55, 0.4);
-            font-size: 1.15rem;
-            line-height: 2;
-            color: rgba(245, 242, 237, 0.85);
-            font-style: italic;
-            font-weight: 300;
-        }
-
-        .meditation-mark {
-            font-family: 'Inconsolata', monospace;
-            font-size: 0.7rem;
-            color: rgba(212, 175, 55, 0.6);
-            margin-top: 0.6rem;
-            font-style: normal;
-        }
-
-        .close-codex {
-            position: absolute;
-            top: 2rem;
-            right: 2rem;
-            width: 32px;
-            height: 32px;
-            cursor: pointer;
-            pointer-events: all;
-            opacity: 0.6;
-            transition: opacity 0.3s;
-        }
-
-        .close-codex:hover {
-            opacity: 1;
-        }
-
-        .close-codex::before,
-        .close-codex::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 16px;
-            height: 1.5px;
-            background: var(--vellum);
-            transition: all 0.3s;
-        }
-
-        .close-codex::before {
-            transform: translate(-50%, -50%) rotate(45deg);
-        }
-
-        .close-codex::after {
-            transform: translate(-50%, -50%) rotate(-45deg);
-        }
-
-        .close-codex:hover::before,
-        .close-codex:hover::after {
-            background: var(--gold);
-            box-shadow: 0 0 10px var(--gold);
-        }
-
-        .inscription {
-            position: absolute;
-            bottom: 3rem;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.7rem;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            color: var(--sage);
-            opacity: 0.4;
-            pointer-events: none;
-            transition: opacity 0.6s;
-        }
-
-        .inscription.hidden {
-            opacity: 0;
-        }
-
-        @media (max-width: 768px) {
-            .name {
-                font-size: 3rem;
-            }
-
-            .identity.inscribed .name {
-                font-size: 1.6rem;
-            }
-
-            .identity.inscribed {
-                left: 3rem;
-                top: 3rem;
-            }
-
-            .proportions.visible {
-                right: 3rem;
-            }
-
-            .codex {
-                width: 88%;
-                padding: 2.5rem;
-            }
-
-            .manuscript-border {
-                inset: 1rem;
-            }
-        }
-
-        ::selection {
-            background-color: rgba(184, 149, 106, 0.25);
-            color: var(--ink);
-        }
-
-        .sketch-tools {
+        nav {
+            margin-top: 1.6rem;
             display: flex;
             gap: 1rem;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid rgba(92, 74, 58, 0.2);
+            flex-wrap: wrap;
         }
 
-        .tool-btn {
-            font-family: 'EB Garamond', Georgia, serif;
-            font-size: 0.9rem;
-            letter-spacing: 0.1em;
+        .nav-pill {
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 242, 237, 0.2);
+            color: rgba(245, 242, 237, 0.8);
+            text-decoration: none;
+            font-family: 'Inconsolata', monospace;
+            letter-spacing: 0.15em;
             text-transform: uppercase;
-            padding: 0.6rem 1.2rem;
-            background: transparent;
-            border: 1px solid var(--navy);
-            color: var(--midnight);
+            transition: all 0.3s ease;
+        }
+
+        .nav-pill:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.35); }
+
+        main { position: relative; z-index: 1; padding: 3rem 8vw 5rem; display: grid; gap: 2.5rem; }
+
+        section {
+            background: rgba(15, 28, 40, 0.8);
+            border: 1px solid rgba(245, 242, 237, 0.12);
+            box-shadow: 0 18px 50px var(--shadow);
+            padding: 2rem;
+            backdrop-filter: blur(4px);
+        }
+
+        section h2 { margin-top: 0; font-size: 1.6rem; letter-spacing: 0.08em; display: flex; align-items: center; gap: 0.6rem; }
+        section h2 span { font-family: 'Inconsolata', monospace; color: var(--electric-cyan); font-size: 0.9rem; letter-spacing: 0.24em; }
+
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(245, 242, 237, 0.12);
+            padding: 1rem 1.2rem;
+            position: relative;
+        }
+
+        .card h3 { margin: 0 0 0.4rem; letter-spacing: 0.04em; }
+        .card small { font-family: 'Inconsolata', monospace; color: rgba(212, 175, 55, 0.7); letter-spacing: 0.15em; }
+        .card p { margin: 0.6rem 0 0; color: rgba(245, 242, 237, 0.82); line-height: 1.7; }
+
+        .links { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.7rem; }
+        .pill-link { border: 1px solid rgba(0, 217, 255, 0.3); color: var(--electric-cyan); text-decoration: none; padding: 0.35rem 0.7rem; border-radius: 999px; font-family: 'Inconsolata', monospace; letter-spacing: 0.08em; transition: 0.3s; }
+        .pill-link:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.4); }
+
+        .form-grid { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        label { display: block; font-family: 'Inconsolata', monospace; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.8rem; color: rgba(245, 242, 237, 0.9); }
+        input, textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(245, 242, 237, 0.15);
+            color: var(--vellum);
+            padding: 0.6rem 0.75rem;
+            font-family: 'Inconsolata', monospace;
+            margin-top: 0.4rem;
+        }
+
+        textarea { min-height: 120px; resize: vertical; }
+
+        .btn {
+            margin-top: 0.6rem;
+            background: linear-gradient(90deg, rgba(0, 217, 255, 0.2), rgba(0, 255, 136, 0.2));
+            border: 1px solid rgba(0, 217, 255, 0.4);
+            color: var(--vellum);
+            padding: 0.65rem 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-family: 'Inconsolata', monospace;
             cursor: pointer;
             transition: all 0.3s ease;
         }
 
-        .tool-btn:hover {
-            border-color: var(--gold);
-            color: var(--gold);
+        .btn:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.45); }
+
+        .admin-only { display: none; }
+        body.authenticated .admin-only { display: block; }
+
+        .status { display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem; font-family: 'Inconsolata', monospace; letter-spacing: 0.1em; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bronze); box-shadow: 0 0 12px rgba(212, 175, 55, 0.45); }
+        body.authenticated .dot { background: var(--matrix-green); box-shadow: 0 0 12px rgba(0, 255, 136, 0.5); }
+
+        .login-panel {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10, 14, 39, 0.9);
+            display: grid;
+            place-items: center;
+            z-index: 10;
+            padding: 1.5rem;
         }
 
-        .tool-btn.active {
-            background: var(--gold);
-            border-color: var(--gold);
-            color: var(--vellum);
-        }
-
-        .brush-slider {
-            flex: 1;
-            max-width: 150px;
-            height: 2px;
-            -webkit-appearance: none;
-            background: rgba(90, 108, 125, 0.3);
-            outline: none;
-        }
-
-        .brush-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 14px;
-            height: 14px;
-            background: var(--gold);
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        .brush-slider::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            background: var(--gold);
-            border-radius: 50%;
-            cursor: pointer;
-            border: none;
-        }
-
-        #sketchCanvas {
-            width: 100%;
-            height: 500px;
-            background: 
-                linear-gradient(to right, rgba(44, 62, 80, 0.12) 0%, transparent 5%, transparent 95%, rgba(44, 62, 80, 0.12) 100%),
-                radial-gradient(ellipse at 30% 40%, rgba(212, 175, 55, 0.03) 0%, transparent 60%),
-                radial-gradient(ellipse at 70% 60%, rgba(184, 149, 106, 0.04) 0%, transparent 60%),
-                #dce5eb;
-            border: none;
-            border-top: 3px solid rgba(44, 62, 80, 0.25);
-            border-bottom: 3px solid rgba(44, 62, 80, 0.25);
-            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><line x1="2" y1="18" x2="18" y2="2" stroke="%232c3e50" stroke-width="2"/></svg>') 2 18, crosshair;
-            box-shadow: 
-                inset 0 10px 30px rgba(44, 62, 80, 0.08),
-                inset 0 -10px 30px rgba(44, 62, 80, 0.08),
-                0 5px 20px rgba(26, 31, 46, 0.1);
+        .login-card {
+            background: rgba(12, 22, 32, 0.9);
+            border: 1px solid rgba(245, 242, 237, 0.2);
+            padding: 1.8rem;
+            width: min(420px, 90vw);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
             position: relative;
         }
 
-        #sketchCanvas::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(44, 62, 80, 0.03) 24px, rgba(44, 62, 80, 0.03) 25px);
-            pointer-events: none;
-        }
+        .login-card h3 { margin: 0 0 0.7rem; letter-spacing: 0.08em; }
+        .login-card p { margin: 0 0 1rem; color: rgba(245, 242, 237, 0.8); }
 
-        .equation-overlay {
-            position: fixed;
+        .note { font-size: 0.85rem; color: rgba(245, 242, 237, 0.7); margin-top: 0.5rem; line-height: 1.5; }
+
+        footer {
+            padding: 2rem 8vw 3rem;
+            border-top: 1px solid rgba(245, 242, 237, 0.12);
             font-family: 'Inconsolata', monospace;
-            font-size: 0.75rem;
-            color: rgba(0, 217, 255, 0.9);
-            opacity: 0;
-            pointer-events: none;
-            z-index: 3;
-            animation: fadeEquation 8s ease-out forwards;
-            white-space: pre;
-            line-height: 1.5;
-            padding: 0;
-            background: transparent;
-            border: none;
-            font-style: italic;
-            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+            letter-spacing: 0.1em;
+            color: rgba(245, 242, 237, 0.7);
         }
 
-        @keyframes fadeEquation {
-            0% { opacity: 0; transform: translateY(10px); }
-            10% { opacity: 0.85; transform: translateY(0); }
-            70% { opacity: 0.85; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(-10px); }
-        }
-
-        .annotation-line {
-            position: fixed;
-            pointer-events: none;
-            z-index: 3;
-            opacity: 0;
-            animation: fadeEquation 8s ease-out forwards;
+        @media (max-width: 720px) {
+            header { padding: 3rem 1.6rem 1.6rem; }
+            main { padding: 2rem 1.6rem 3rem; }
+            footer { padding: 2rem 1.6rem 3rem; }
         }
     </style>
 </head>
 <body>
-    <div class="parchment-texture"></div>
-    <canvas id="gridCanvas" class="grid-overlay"></canvas>
-    <canvas id="architectureCanvas" class="architectural-sketch"></canvas>
-    <canvas id="canvas"></canvas>
-
-    <div class="interface">
-        <div class="manuscript-border"></div>
-        
-        <div class="identity" id="identity">
-            <div class="sigil">The Architecture of Creation</div>
-            <h1 class="name" data-text="Donald Calhoun">Donald Calhoun</h1>
-            <div class="philosophy">
-                Systems that emerge from freedom, not imposed from authority.<br>
-                Geometry as the language of divine order.<br>
-                Creation as participation in the eternal act.
-            </div>
-        </div>
-
-        <nav class="proportions" id="proportions">
-            <div class="map-title">Chart of Realms</div>
-            <div class="map-container">
-                <svg class="map-path" width="100%" height="100%">
-                    <defs>
-                        <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:rgba(0, 217, 255, 0.5);stop-opacity:1" />
-                            <stop offset="50%" style="stop-color:rgba(0, 255, 136, 0.5);stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:rgba(167, 139, 250, 0.5);stop-opacity:1" />
-                        </linearGradient>
-                    </defs>
-                    
-                    <!-- Central hub -->
-                    <circle cx="175" cy="200" r="6" fill="rgba(0, 255, 136, 0.4)" stroke="rgba(0, 217, 255, 0.6)" stroke-width="2"/>
-                    
-                    <!-- Paths with gradient -->
-                    <line x1="175" y1="200" x2="175" y2="80" stroke="url(#pathGradient)" stroke-width="1.5" stroke-dasharray="4,4"/>
-                    <line x1="175" y1="200" x2="70" y2="150" stroke="url(#pathGradient)" stroke-width="1.5" stroke-dasharray="4,4"/>
-                    <line x1="175" y1="200" x2="280" y2="150" stroke="url(#pathGradient)" stroke-width="1.5" stroke-dasharray="4,4"/>
-                    <line x1="175" y1="200" x2="90" y2="290" stroke="url(#pathGradient)" stroke-width="1.5" stroke-dasharray="4,4"/>
-                    <line x1="175" y1="200" x2="260" y2="290" stroke="url(#pathGradient)" stroke-width="1.5" stroke-dasharray="4,4"/>
-                </svg>
-                
-                <div class="ratio" data-codex="principle" style="left: 165px; top: 60px;">
-                    <span class="ratio-label">Principle</span>
+    <div class="grid"><canvas id="gridCanvas"></canvas></div>
+    <header>
+        <div class="meta">
+            <div>
+                <div class="badge">WaveHelix · Personal Codex</div>
+                <h1>Donald Calhoun</h1>
+                <div class="subtitle">
+                    Architecture of creation through sacred geometry and living systems. This codex captures field notes, essays, and works in motion. Only I can inscribe; everyone may read.
                 </div>
-                <div class="ratio" data-codex="writings" style="left: 60px; top: 130px;">
-                    <span class="ratio-label">Writings</span>
-                </div>
-                <div class="ratio" data-codex="works" style="left: 270px; top: 130px;">
-                    <span class="ratio-label">Works</span>
-                </div>
-                <div class="ratio" data-codex="notes" style="left: 80px; top: 270px;">
-                    <span class="ratio-label">Notes</span>
-                </div>
-                <div class="ratio" data-codex="sketch" style="left: 250px; top: 270px;">
-                    <span class="ratio-label">Sketch</span>
-                </div>
-            </div>
-        </nav>
-
-        <div class="codex" id="principle-codex">
-            <div class="close-codex" onclick="closeCodex()"></div>
-            <h2 class="codex-title">First Principles</h2>
-            
-            <div class="theorem">
-                Creation is participation in the eternal act. Not as servant to master, but as fractal expression of the pattern itself. The universe creates through each of us—not because we're special, but because creation is the fundamental nature of existence seeking to know itself.
-            </div>
-            
-            <div class="theorem">
-                Order emerges from freedom, never from imposition. The most profound structures—galaxies, ecosystems, consciousness—arise from simple rules interacting freely. Hierarchies that demand obedience calcify. Networks that reward contribution evolve. The difference is whether agency flows from the foundation or is granted from the peak.
-            </div>
-            
-            <div class="theorem">
-                Geometry is the language that was spoken before humans learned to listen. Mathematics wasn't invented—it was uncovered. The golden ratio spiraled through nautilus shells for eons before Fibonacci noticed. Neural networks mirror mycorrhizal networks mirror river deltas. The pattern is prior. We're archaeologists of the eternal, not architects of the arbitrary.
-            </div>
-            
-            <div class="theorem">
-                Moral architecture: systems built to serve flourish, systems built to extract decay. The code inherits the ethics of its creator. Does this amplify agency or diminish it? Create autonomy or dependency? Technology as ladder or cage—the choice is moral before it's technical.
-            </div>
-            
-            <div class="theorem">
-                Authority earned through character needs no proclamation. Authority claimed through position fears every question. The master gardener needs no crown—the garden speaks. Let the work speak. Competence whispers while insecurity shouts.
-            </div>
-        </div>
-
-        <div class="codex" id="writings-codex">
-            <div class="close-codex" onclick="closeCodex()"></div>
-            <h2 class="codex-title">Studies & Essays</h2>
-            
-            <div class="study">
-                <div class="study-notation">Treatise · December 2024</div>
-                <div class="study-title">On Recursive Beauty</div>
-                <div class="study-observation">
-                    Observe a nautilus shell—each chamber mirrors the whole in perfect ratio. Study a fern—each frond contains the pattern of the plant entire. This is nature's architecture: self-similar, elegant, infinite. Our code should aspire to the same—modules reflecting system principles at every scale.
-                </div>
-            </div>
-
-            <div class="study">
-                <div class="study-notation">Treatise · November 2024</div>
-                <div class="study-title">The Vitruvian System</div>
-                <div class="study-observation">
-                    Da Vinci's man inscribed in circle and square—not arbitrary shapes, but fundamental geometries. So too with software: the best architectures use fundamental patterns. Not because they're fashionable, but because they reflect truths about information, flow, transformation. Sacred geometry in bits.
-                </div>
-            </div>
-
-            <div class="study">
-                <div class="study-notation">Treatise · October 2024</div>
-                <div class="study-title">Networks, Not Hierarchies</div>
-                <div class="study-observation">
-                    Ancient trees share resources through mycorrhizal networks. No CEO tree dictates terms. Authority emerges from contribution, not position. Our systems should mirror this—loosely coupled nodes, emergent coordination, resilience through redundancy and mutual support.
+                <nav>
+                    <a class="nav-pill" href="#thoughts">Thoughts</a>
+                    <a class="nav-pill" href="#articles">Articles</a>
+                    <a class="nav-pill" href="#projects">Projects</a>
+                </nav>
+                <div class="status"><span class="dot"></span><span id="authState">Guest view</span></div>
+                <div class="admin-only">
+                    <button class="btn" id="logoutBtn">Log out</button>
                 </div>
             </div>
         </div>
+    </header>
 
-        <div class="codex" id="works-codex">
-            <div class="close-codex" onclick="closeCodex()"></div>
-            <h2 class="codex-title">Current Works</h2>
-            
-            <div class="study">
-                <div class="study-notation">Machine Learning · Active</div>
-                <div class="study-title">WaveHelix</div>
-                <div class="study-observation">
-                    Fast hierarchical encoding for semantic embeddings. Each optimization reveals new geometric relationships in abstract space—spirals, clusters, symmetries emerging from chaos. Mathematics teaching us what patterns mean, if we're patient enough to observe.
-                </div>
+    <main>
+        <section id="thoughts">
+            <h2><span>Field Notes</span>Thoughts & micro-observations</h2>
+            <div id="thoughtList" class="cards"></div>
+            <div class="admin-only">
+                <form id="thoughtForm">
+                    <div class="form-grid">
+                        <div>
+                            <label for="thoughtTitle">Title</label>
+                            <input id="thoughtTitle" name="title" required placeholder="A spark of insight">
+                        </div>
+                        <div>
+                            <label for="thoughtDate">Date</label>
+                            <input id="thoughtDate" name="date" type="date" required>
+                        </div>
+                    </div>
+                    <label for="thoughtBody">Note</label>
+                    <textarea id="thoughtBody" name="body" required placeholder="A few sentences..."></textarea>
+                    <button class="btn" type="submit">Add Thought</button>
+                </form>
             </div>
+        </section>
 
-            <div class="study">
-                <div class="study-notation">Financial Systems · Development</div>
-                <div class="study-title">EarnGuard</div>
-                <div class="study-observation">
-                    Credit optimization through natural algorithms. Not extractive systems demanding tribute, but symbiotic networks creating mutual value. Like mycorrhiza connecting forest roots—resources flowing where needed, efficiency through cooperation.
-                </div>
+        <section id="articles">
+            <h2><span>Studies</span>Articles & essays</h2>
+            <div id="articleList" class="cards"></div>
+            <div class="admin-only">
+                <form id="articleForm">
+                    <div class="form-grid">
+                        <div>
+                            <label for="articleTitle">Title</label>
+                            <input id="articleTitle" name="title" required placeholder="On Recursive Beauty">
+                        </div>
+                        <div>
+                            <label for="articleDate">Date</label>
+                            <input id="articleDate" name="date" type="date" required>
+                        </div>
+                    </div>
+                    <label for="articleSummary">Summary</label>
+                    <textarea id="articleSummary" name="summary" required></textarea>
+                    <label for="articleLink">External Link (optional)</label>
+                    <input id="articleLink" name="link" type="url" placeholder="https://">
+                    <button class="btn" type="submit">Add Article</button>
+                </form>
             </div>
+        </section>
 
-            <div class="study">
-                <div class="study-notation">Research · Ongoing</div>
-                <div class="study-title">Organic Computation</div>
-                <div class="study-observation">
-                    What if neural networks grew like trees instead of being assembled like factories? Self-organizing, adaptive, resilient. Da Vinci drew to understand nature's principles—the same approach applies to computation: observe, model, discover what forms emerge when systems evolve rather than being engineered.
-                </div>
+        <section id="projects">
+            <h2><span>Works</span>Projects & experiments</h2>
+            <div id="projectList" class="cards"></div>
+            <div class="admin-only">
+                <form id="projectForm">
+                    <div class="form-grid">
+                        <div>
+                            <label for="projectTitle">Project</label>
+                            <input id="projectTitle" name="title" required placeholder="WaveHelix">
+                        </div>
+                        <div>
+                            <label for="projectStatus">Status</label>
+                            <input id="projectStatus" name="status" required placeholder="Research · Active">
+                        </div>
+                        <div>
+                            <label for="projectLink">GitHub Link (optional)</label>
+                            <input id="projectLink" name="link" type="url" placeholder="https://github.com/...">
+                        </div>
+                    </div>
+                    <label for="projectSummary">Blurb / private notes</label>
+                    <textarea id="projectSummary" name="summary" required></textarea>
+                    <label for="projectCode">Code (optional)</label>
+                    <textarea id="projectCode" name="code" placeholder="Snippet, pseudo, or notes"></textarea>
+                    <button class="btn" type="submit">Add Project</button>
+                </form>
             </div>
-        </div>
+        </section>
+    </main>
 
-        <div class="codex" id="notes-codex">
-            <div class="close-codex" onclick="closeCodex()"></div>
-            <h2 class="codex-title">Margin Notes</h2>
-            
-            <div class="meditation">
-                The question isn't whether a system can enforce rules—any tyranny can do that. The question is whether it creates space for emergence, for agency, for the unpredictable flowering of human creativity. Freedom and order aren't opposites. Order emerges most beautifully from freedom.
-                <div class="meditation-mark">On Emergent Systems</div>
-            </div>
+    <footer>
+        WaveHelix · sacred geometry in motion · built for private authorship.
+    </footer>
 
-            <div class="meditation">
-                Mathematics reveals itself to those who seek with humility. The golden ratio wasn't invented by Fibonacci—he simply noticed what spirals had been doing for eons. Every equation we "discover" was always true, waiting in the eternal. We're not creators of math. We're translators.
-                <div class="meditation-mark">On Mathematical Truth</div>
-            </div>
-
-            <div class="meditation">
-                Creation without extraction. Networks without hierarchy. Tools that empower rather than control. This is moral architecture—building systems that honor the dignity inherent in every node of the network. The mycorrhizal network doesn't have a CEO. Neither should our technologies of connection.
-                <div class="meditation-mark">On Technology & Ethics</div>
-            </div>
-
-            <div class="meditation">
-                The universe computes itself into being every moment. Consciousness is the universe becoming aware of its own patterns. We are apertures through which creation observes itself—not separate from the divine process, but expressions of it. Each act of understanding is creation knowing itself.
-                <div class="meditation-mark">On Consciousness</div>
-            </div>
-
-            <div class="meditation">
-                Authority that requires announcement is already suspect. Power that must proclaim itself reveals its fragility. True mastery needs no title—the work speaks. The garden grows. The code runs. The students learn. Let the results whisper what insecurity must shout.
-                <div class="meditation-mark">On Earned vs. Claimed Authority</div>
-            </div>
-
-            <div class="meditation">
-                Fractals repeat at every scale—not through central planning, but through simple rules faithfully applied. The branching of trees mirrors the branching of lungs mirrors the branching of rivers. Complexity emerges from simplicity when freedom and pattern dance together.
-                <div class="meditation-mark">On Fractal Nature</div>
-            </div>
-        </div>
-
-        <div class="codex" id="sketch-codex">
-            <div class="close-codex" onclick="closeCodex()"></div>
-            <h2 class="codex-title">Sketch Vellum</h2>
-            <div class="theorem" style="margin-bottom: 1.5rem;">
-                Draw your thoughts. Let geometry emerge from intention. Click and drag to inscribe.
-            </div>
-            <div class="sketch-tools">
-                <button class="tool-btn active" data-tool="draw">Ink</button>
-                <button class="tool-btn" data-tool="erase">Erase</button>
-                <button class="tool-btn" data-tool="clear">Clear All</button>
-                <input type="range" id="brushSize" min="1" max="8" value="2" class="brush-slider">
-            </div>
-            <canvas id="sketchCanvas"></canvas>
-        </div>
-
-        <div class="inscription" id="inscription">
-            Order emerges from freedom · Creation precedes authority
+    <div class="login-panel" id="loginPanel">
+        <div class="login-card">
+            <div class="badge">Private access</div>
+            <h3>Sign in to inscribe</h3>
+            <p>Readers may observe, but only the architect may write. Enter the passphrase to unlock editing.</p>
+            <form id="loginForm">
+                <label for="password">Passphrase</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <button class="btn" type="submit" style="width:100%; margin-top: 1rem;">Enter</button>
+                <div class="note">Passphrase is stored as a SHA-256 hash in the source. Change <code>PASSWORD_HASH</code> in the script to rotate credentials.</div>
+            </form>
         </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        // Draw grid lines
         const gridCanvas = document.getElementById('gridCanvas');
-        const gridCtx = gridCanvas.getContext('2d');
-        gridCanvas.width = window.innerWidth;
-        gridCanvas.height = window.innerHeight;
-
-        function drawGrid() {
-            const spacing = 40;
-            const offset = Math.random() * 20; // Random offset for variation
-            
-            // Vertical lines
-            for (let x = 0; x < gridCanvas.width; x += spacing) {
-                const isThick = x % (spacing * 3) === 0;
-                gridCtx.strokeStyle = isThick 
-                    ? 'rgba(245, 242, 237, 0.25)' 
-                    : 'rgba(245, 242, 237, 0.12)';
-                gridCtx.lineWidth = isThick ? 1 : 0.5;
-                
-                gridCtx.beginPath();
-                gridCtx.moveTo(x + (Math.random() - 0.5) * 2, 0);
-                gridCtx.lineTo(x + (Math.random() - 0.5) * 2, gridCanvas.height);
-                gridCtx.stroke();
-            }
-
-            // Horizontal lines
-            for (let y = 0; y < gridCanvas.height; y += spacing) {
-                const isThick = y % (spacing * 3) === 0;
-                gridCtx.strokeStyle = isThick 
-                    ? 'rgba(245, 242, 237, 0.25)' 
-                    : 'rgba(245, 242, 237, 0.12)';
-                gridCtx.lineWidth = isThick ? 1 : 0.5;
-                
-                gridCtx.beginPath();
-                gridCtx.moveTo(0, y + (Math.random() - 0.5) * 2);
-                gridCtx.lineTo(gridCanvas.width, y + (Math.random() - 0.5) * 2);
-                gridCtx.stroke();
-            }
-        }
-
-        drawGrid();
-
-        // Draw architectural sketches
-        const archCanvas = document.getElementById('architectureCanvas');
-        const archCtx = archCanvas.getContext('2d');
-        archCanvas.width = window.innerWidth;
-        archCanvas.height = window.innerHeight;
-
-        function drawArchitecturalSketches() {
-            // ONE-POINT PERSPECTIVE SETUP
-            const vanishingX = archCanvas.width / 2;
-            const vanishingY = archCanvas.height * 0.4; // Vanishing point slightly above center
-            
-            archCtx.strokeStyle = 'rgba(245, 242, 237, 0.3)';
-            archCtx.lineWidth = 1;
-            
-            // PERSPECTIVE GRID - floor receding to vanishing point
-            archCtx.setLineDash([5, 5]);
-            const gridLines = 12;
-            const floorY = archCanvas.height * 0.8;
-            
-            // Horizontal floor lines (receding)
-            for (let i = 0; i < 8; i++) {
-                const y = floorY + (i * 30);
-                const width = archCanvas.width * (1 - i * 0.1);
-                const startX = (archCanvas.width - width) / 2;
-                
-                archCtx.beginPath();
-                archCtx.moveTo(startX, y);
-                archCtx.lineTo(startX + width, y);
-                archCtx.stroke();
-            }
-            
-            // Perspective lines to vanishing point
-            const perspectivePoints = 10;
-            for (let i = 0; i < perspectivePoints; i++) {
-                const x = (archCanvas.width / perspectivePoints) * i;
-                archCtx.beginPath();
-                archCtx.moveTo(x, archCanvas.height);
-                archCtx.lineTo(vanishingX, vanishingY);
-                archCtx.stroke();
-            }
-            archCtx.setLineDash([]);
-            
-            // ARCHITECTURAL ELEMENTS IN PERSPECTIVE
-            archCtx.strokeStyle = 'rgba(245, 242, 237, 0.35)';
-            archCtx.lineWidth = 2;
-            
-            // Left colonnade (pillars receding)
-            const leftColonnade = [
-                { x: 100, width: 60, height: 400 },
-                { x: 200, width: 50, height: 350 },
-                { x: 280, width: 40, height: 300 },
-                { x: 340, width: 35, height: 250 }
-            ];
-            
-            leftColonnade.forEach((pillar, i) => {
-                const topY = vanishingY + (100 - i * 20);
-                const bottomY = archCanvas.height - 100;
-                
-                // Pillar shaft
-                archCtx.beginPath();
-                archCtx.moveTo(pillar.x, topY);
-                archCtx.lineTo(pillar.x, bottomY);
-                archCtx.moveTo(pillar.x + pillar.width, topY);
-                archCtx.lineTo(pillar.x + pillar.width, bottomY);
-                archCtx.stroke();
-                
-                // Capital
-                archCtx.strokeRect(pillar.x - 5, topY - 20, pillar.width + 10, 20);
-                
-                // Base
-                archCtx.strokeRect(pillar.x - 5, bottomY, pillar.width + 10, 15);
-                
-                // Fluting
-                archCtx.strokeStyle = 'rgba(245, 242, 237, 0.2)';
-                for (let f = 1; f < 3; f++) {
-                    archCtx.beginPath();
-                    archCtx.moveTo(pillar.x + (pillar.width / 3) * f, topY);
-                    archCtx.lineTo(pillar.x + (pillar.width / 3) * f, bottomY);
-                    archCtx.stroke();
-                }
-                archCtx.strokeStyle = 'rgba(245, 242, 237, 0.35)';
-            });
-            
-            // Right colonnade (mirrored)
-            const rightColonnade = leftColonnade.map(p => ({
-                ...p,
-                x: archCanvas.width - p.x - p.width
-            }));
-            
-            rightColonnade.forEach((pillar, i) => {
-                const topY = vanishingY + (100 - i * 20);
-                const bottomY = archCanvas.height - 100;
-                
-                archCtx.beginPath();
-                archCtx.moveTo(pillar.x, topY);
-                archCtx.lineTo(pillar.x, bottomY);
-                archCtx.moveTo(pillar.x + pillar.width, topY);
-                archCtx.lineTo(pillar.x + pillar.width, bottomY);
-                archCtx.stroke();
-                
-                archCtx.strokeRect(pillar.x - 5, topY - 20, pillar.width + 10, 20);
-                archCtx.strokeRect(pillar.x - 5, bottomY, pillar.width + 10, 15);
-                
-                archCtx.strokeStyle = 'rgba(245, 242, 237, 0.2)';
-                for (let f = 1; f < 3; f++) {
-                    archCtx.beginPath();
-                    archCtx.moveTo(pillar.x + (pillar.width / 3) * f, topY);
-                    archCtx.lineTo(pillar.x + (pillar.width / 3) * f, bottomY);
-                    archCtx.stroke();
-                }
-                archCtx.strokeStyle = 'rgba(245, 242, 237, 0.35)';
-            });
-            
-            // CEILING VAULT - arches in perspective
-            archCtx.lineWidth = 1.5;
-            for (let i = 0; i < 5; i++) {
-                const depth = i / 5;
-                const width = archCanvas.width * (0.8 - depth * 0.3);
-                const height = 150 - (depth * 80);
-                const x = (archCanvas.width - width) / 2;
-                const y = vanishingY - height;
-                
-                archCtx.strokeStyle = `rgba(245, 242, 237, ${0.3 - depth * 0.15})`;
-                archCtx.beginPath();
-                archCtx.arc(archCanvas.width / 2, y, width / 2, Math.PI, 0);
-                archCtx.stroke();
-            }
-            
-            // STAIRS in foreground (perspective)
-            archCtx.strokeStyle = 'rgba(245, 242, 237, 0.3)';
-            archCtx.lineWidth = 2;
-            const stairCount = 6;
-            const stairBaseWidth = archCanvas.width * 0.4;
-            
-            for (let i = 0; i < stairCount; i++) {
-                const depth = i / stairCount;
-                const y = archCanvas.height - (i * 25);
-                const width = stairBaseWidth - (i * 30);
-                const x = (archCanvas.width - width) / 2;
-                
-                archCtx.strokeRect(x, y, width, 25);
-                
-                // Perspective lines from corners to vanishing point
-                if (i === 0) {
-                    archCtx.setLineDash([3, 3]);
-                    archCtx.strokeStyle = 'rgba(245, 242, 237, 0.15)';
-                    archCtx.beginPath();
-                    archCtx.moveTo(x, y);
-                    archCtx.lineTo(vanishingX, vanishingY);
-                    archCtx.moveTo(x + width, y);
-                    archCtx.lineTo(vanishingX, vanishingY);
-                    archCtx.stroke();
-                    archCtx.setLineDash([]);
-                    archCtx.strokeStyle = 'rgba(245, 242, 237, 0.3)';
-                }
-            }
-            
-            // RANDOM INVENTIONS floating in the hall
-            const inventionTypes = ['dna', 'gear', 'wing', 'screw', 'spiral', 'lens', 'pulley', 'pendulum'];
-            const numInventions = 5 + Math.floor(Math.random() * 3);
-            
-            for (let i = 0; i < numInventions; i++) {
-                const type = inventionTypes[Math.floor(Math.random() * inventionTypes.length)];
-                // Position in middle area, respecting perspective
-                const depth = Math.random();
-                const x = archCanvas.width * (0.3 + Math.random() * 0.4);
-                const y = vanishingY + (archCanvas.height - vanishingY) * (0.2 + Math.random() * 0.5);
-                const scale = 0.5 + (1 - depth) * 0.5; // Smaller as they recede
-                const rotation = (Math.random() - 0.5) * 0.3;
-                const isGold = Math.random() > 0.65;
-                
-                archCtx.save();
-                archCtx.translate(x, y);
-                archCtx.rotate(rotation);
-                archCtx.scale(scale, scale);
-                
-                archCtx.strokeStyle = isGold 
-                    ? 'rgba(212, 175, 55, 0.45)' 
-                    : 'rgba(245, 242, 237, 0.35)';
-                
-                switch(type) {
-                    case 'dna': drawDNA(archCtx); break;
-                    case 'gear': drawGear(archCtx); break;
-                    case 'wing': drawWing(archCtx); break;
-                    case 'screw': drawScrew(archCtx); break;
-                    case 'spiral': drawSpiral(archCtx, isGold); break;
-                    case 'lens': drawLens(archCtx); break;
-                    case 'pulley': drawPulley(archCtx); break;
-                    case 'pendulum': drawPendulum(archCtx); break;
-                }
-                
-                archCtx.restore();
-            }
-        }
-        
-        function drawPillar(ctx, x, y, width, height) {
-            const currentStroke = ctx.strokeStyle;
-            ctx.strokeStyle = 'rgba(245, 242, 237, 0.35)';
-            ctx.lineWidth = 1.5;
-            
-            // Base
-            ctx.strokeRect(x - width * 0.2, y + height, width * 1.4, height * 0.1);
-            // Shaft
-            ctx.strokeRect(x, y + height * 0.15, width, height * 0.85);
-            // Capital
-            ctx.strokeRect(x - width * 0.2, y, width * 1.4, height * 0.15);
-            
-            // Fluting lines
-            for (let i = 1; i < 4; i++) {
-                ctx.beginPath();
-                ctx.moveTo(x + (width / 4) * i, y + height * 0.15);
-                ctx.lineTo(x + (width / 4) * i, y + height);
-                ctx.stroke();
-            }
-            
-            ctx.strokeStyle = currentStroke;
-        }
-        
-        function drawDNA(ctx) {
-            ctx.lineWidth = 1;
-            for (let i = 0; i < 30; i++) {
-                const y = -40 + (i / 30) * 80;
-                const angle = (i / 30) * Math.PI * 4;
-                const x1 = Math.sin(angle) * 15;
-                const x2 = -Math.sin(angle) * 15;
-                ctx.beginPath();
-                ctx.moveTo(x1, y);
-                ctx.lineTo(x1, y + 2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(x2, y);
-                ctx.lineTo(x2, y + 2);
-                ctx.stroke();
-                if (i % 4 === 0) {
-                    ctx.beginPath();
-                    ctx.moveTo(x1, y);
-                    ctx.lineTo(x2, y);
-                    ctx.stroke();
-                }
-            }
-        }
-        
-        function drawGear(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(0, 0, 30, 0, Math.PI * 2);
-            ctx.stroke();
-            const teeth = 10;
-            for (let i = 0; i < teeth; i++) {
-                const angle = (i / teeth) * Math.PI * 2;
-                ctx.beginPath();
-                ctx.moveTo(Math.cos(angle) * 30, Math.sin(angle) * 30);
-                ctx.lineTo(Math.cos(angle) * 38, Math.sin(angle) * 38);
-                ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.arc(0, 0, 8, 0, Math.PI * 2);
-            ctx.stroke();
-        }
-        
-        function drawWing(ctx) {
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(-30, 0);
-            ctx.quadraticCurveTo(0, -15, 30, 0);
-            ctx.quadraticCurveTo(0, 10, -30, 0);
-            ctx.stroke();
-            for (let i = 1; i < 4; i++) {
-                ctx.beginPath();
-                ctx.moveTo(-30 + i * 15, -3);
-                ctx.lineTo(-30 + i * 15, 3);
-                ctx.stroke();
-            }
-        }
-        
-        function drawScrew(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(-10, -40, 20, 80);
-            for (let i = 0; i < 50; i++) {
-                const t = i / 50;
-                const y = -40 + t * 80;
-                const angle = t * Math.PI * 6;
-                const x = Math.sin(angle) * 10;
-                if (i === 0) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, y);
-                } else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.stroke();
-        }
-        
-        function drawSpiral(ctx, isGold) {
-            ctx.lineWidth = isGold ? 2 : 1.5;
-            const PHI = (1 + Math.sqrt(5)) / 2;
-            ctx.beginPath();
-            for (let i = 0; i < 60; i++) {
-                const t = i / 60;
-                const angle = t * Math.PI * 3;
-                const radius = 30 * t / PHI;
-                const x = radius * Math.cos(angle);
-                const y = radius * Math.sin(angle);
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        }
-        
-        function drawBridge(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(-40, 0);
-            ctx.lineTo(40, 0);
-            ctx.stroke();
-            for (let i = 0; i < 5; i++) {
-                const x = -30 + i * 15;
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, -20 + Math.abs(2 - i) * 5);
-                ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.moveTo(-30, -15);
-            ctx.quadraticCurveTo(0, -25, 30, -15);
-            ctx.stroke();
-        }
-        
-        function drawLens(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(-10, 0, 25, -Math.PI/3, Math.PI/3);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(10, 0, 25, Math.PI*2/3, Math.PI*4/3);
-            ctx.stroke();
-        }
-        
-        function drawPulley(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(0, 0, 25, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(0, 0, 15, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(-25, -30);
-            ctx.lineTo(-25, 30);
-            ctx.moveTo(25, -30);
-            ctx.lineTo(25, 30);
-            ctx.stroke();
-        }
-        
-        function drawPendulum(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(0, -40);
-            ctx.lineTo(0, 20);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(0, 25, 8, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath();
-            ctx.arc(0, -40, 20, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-        }
-        
-        function drawArch(ctx) {
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(0, 0, 35, Math.PI, 0);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(-35, 0);
-            ctx.lineTo(-35, 20);
-            ctx.moveTo(35, 0);
-            ctx.lineTo(35, 20);
-            ctx.stroke();
-        }
-
-        drawArchitecturalSketches();
-
-        // Golden ratio for natural proportions
-        const PHI = (1 + Math.sqrt(5)) / 2;
-
-        // Mathematical equations for different geometries
-        const equations = [
-            { name: 'Fibonacci Spiral', formula: 'r = φ^(θ/π)', type: 'spiral' },
-            { name: 'Rose Curve', formula: 'r = a·cos(kθ)', type: 'rose' },
-            { name: 'Lissajous', formula: 'x = A·sin(at+δ)\ny = B·sin(bt)', type: 'lissajous' },
-            { name: 'Epicycloid', formula: 'x = (R+r)cosθ - rcosθ\ny = (R+r)sinθ - rsinθ', type: 'epicycloid' },
-            { name: 'Logarithmic', formula: 'r = ae^(bθ)', type: 'logarithmic' },
-            { name: 'Archimedean', formula: 'r = a + bθ', type: 'archimedean' },
-            { name: 'Neural Sigmoid', formula: 'σ(x) = 1/(1+e^(-x))', type: 'neural' },
-            { name: 'Wave Function', formula: 'ψ(x,t) = A·sin(kx - ωt)', type: 'wave' },
-            { name: 'Fractal Tree', formula: 'f(z) = z² + c', type: 'fractal' }
-        ];
-
-        function createEquationOverlay(x, y, equation) {
-            // Create annotation text
-            const overlay = document.createElement('div');
-            overlay.className = 'equation-overlay';
-            // Position to the side
-            const offsetX = 100;
-            const offsetY = -60;
-            overlay.style.left = (x + offsetX) + 'px';
-            overlay.style.top = (y + offsetY) + 'px';
-            overlay.textContent = equation.name + '\n' + equation.formula;
-            document.body.appendChild(overlay);
-            
-            // Create annotation line (SVG)
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('class', 'annotation-line');
-            svg.style.left = '0';
-            svg.style.top = '0';
-            svg.style.width = '100%';
-            svg.style.height = '100%';
-            
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.setAttribute('x1', x);
-            line.setAttribute('y1', y);
-            line.setAttribute('x2', x + offsetX - 10);
-            line.setAttribute('y2', y + offsetY + 10);
-            line.setAttribute('stroke', 'rgba(0, 217, 255, 0.5)');
-            line.setAttribute('stroke-width', '1');
-            line.setAttribute('stroke-dasharray', '3,3');
-            
-            svg.appendChild(line);
-            document.body.appendChild(svg);
-            
-            setTimeout(() => {
-                overlay.remove();
-                svg.remove();
-            }, 8000);
-        }
-
-        // Geometric growth system - Enhanced with mathematical patterns
-        class GeometricForm {
-            constructor(x, y, equationData = null) {
-                this.x = x;
-                this.y = y;
-                
-                if (!equationData) {
-                    equationData = equations[Math.floor(Math.random() * equations.length)];
-                }
-                
-                this.equation = equationData;
-                this.type = equationData.type;
-                this.age = 0;
-                this.maxAge = 240; // Slower fade to match equation
-                this.rotation = Math.random() * Math.PI * 2;
-                this.scale = 0;
-                this.targetScale = 60 + Math.random() * 80; // Larger forms
-                this.params = {
-                    a: 1 + Math.random() * 2,
-                    b: 1 + Math.random() * 2,
-                    k: Math.floor(2 + Math.random() * 6),
-                    R: 20 + Math.random() * 20,
-                    r: 10 + Math.random() * 10
-                };
-            }
-
-            grow() {
-                if (this.age < this.maxAge) {
-                    this.age++;
-                    this.scale = this.targetScale * (this.age / this.maxAge);
-                }
-            }
-
-            draw() {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.rotate(this.rotation + this.age * 0.005);
-                
-                const progress = this.age / this.maxAge;
-                const opacity = Math.sin(progress * Math.PI) * 0.65;
-
-                switch(this.type) {
-                    case 'spiral':
-                        this.drawFibonacciSpiral(opacity);
-                        break;
-                    case 'rose':
-                        this.drawRoseCurve(opacity);
-                        break;
-                    case 'lissajous':
-                        this.drawLissajous(opacity);
-                        break;
-                    case 'epicycloid':
-                        this.drawEpicycloid(opacity);
-                        break;
-                    case 'logarithmic':
-                        this.drawLogarithmic(opacity);
-                        break;
-                    case 'archimedean':
-                        this.drawArchimedean(opacity);
-                        break;
-                    case 'neural':
-                        this.drawNeural(opacity);
-                        break;
-                    case 'wave':
-                        this.drawWave(opacity);
-                        break;
-                    case 'fractal':
-                        this.drawFractal(opacity);
-                        break;
-                }
-
-                ctx.restore();
-            }
-
-            drawFibonacciSpiral(opacity) {
-                ctx.strokeStyle = `rgba(245, 242, 237, ${opacity})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 150; i++) {
-                    const t = i / 150;
-                    const angle = t * Math.PI * 6;
-                    const radius = this.scale * Math.pow(PHI, angle / Math.PI) * 0.1;
-                    
-                    const x = radius * Math.cos(angle);
-                    const y = radius * Math.sin(angle);
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-
-                // Golden ratio markers
-                ctx.fillStyle = `rgba(212, 175, 55, ${opacity * 1.2})`;
-                for (let i = 1; i <= 5; i++) {
-                    const t = i / 5;
-                    const angle = t * Math.PI * 6;
-                    const radius = this.scale * Math.pow(PHI, angle / Math.PI) * 0.1;
-                    const x = radius * Math.cos(angle);
-                    const y = radius * Math.sin(angle);
-                    
-                    ctx.beginPath();
-                    ctx.arc(x, y, 3, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            drawRoseCurve(opacity) {
-                ctx.strokeStyle = `rgba(245, 242, 237, ${opacity})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 360; i++) {
-                    const theta = (i / 360) * Math.PI * 2;
-                    const r = this.scale * Math.cos(this.params.k * theta) * 0.5;
-                    const x = r * Math.cos(theta);
-                    const y = r * Math.sin(theta);
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.closePath();
-                ctx.stroke();
-            }
-
-            drawLissajous(opacity) {
-                ctx.strokeStyle = `rgba(245, 242, 237, ${opacity})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 360; i++) {
-                    const t = (i / 360) * Math.PI * 2;
-                    const x = this.scale * Math.sin(this.params.a * t) * 0.5;
-                    const y = this.scale * Math.sin(this.params.b * t) * 0.5;
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
-
-            drawEpicycloid(opacity) {
-                ctx.strokeStyle = `rgba(245, 242, 237, ${opacity})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 360; i++) {
-                    const theta = (i / 360) * Math.PI * 4;
-                    const R = this.params.R;
-                    const r = this.params.r;
-                    const x = ((R + r) * Math.cos(theta) - r * Math.cos(((R + r) / r) * theta)) * 0.5;
-                    const y = ((R + r) * Math.sin(theta) - r * Math.sin(((R + r) / r) * theta)) * 0.5;
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
-
-            drawLogarithmic(opacity) {
-                ctx.strokeStyle = `rgba(212, 175, 55, ${opacity * 1.1})`;
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 200; i++) {
-                    const theta = (i / 200) * Math.PI * 6;
-                    const r = this.scale * Math.exp(this.params.b * theta * 0.1) * 0.02;
-                    const x = r * Math.cos(theta);
-                    const y = r * Math.sin(theta);
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
-
-            drawArchimedean(opacity) {
-                ctx.strokeStyle = `rgba(245, 242, 237, ${opacity})`;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 200; i++) {
-                    const theta = (i / 200) * Math.PI * 8;
-                    const r = (this.params.a + this.params.b * theta) * 2;
-                    const x = r * Math.cos(theta);
-                    const y = r * Math.sin(theta);
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
-
-            drawNeural(opacity) {
-                // Sigmoid activation curve
-                ctx.strokeStyle = `rgba(0, 217, 255, ${opacity * 1.2})`;
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                
-                for (let i = 0; i < 100; i++) {
-                    const t = (i / 100) - 0.5;
-                    const x = t * this.scale * 2;
-                    const sigmoid = 1 / (1 + Math.exp(-t * 6));
-                    const y = (sigmoid - 0.5) * this.scale * 1.5;
-                    
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-                
-                // Nodes along curve
-                ctx.fillStyle = `rgba(0, 255, 136, ${opacity})`;
-                for (let i = 0; i < 7; i++) {
-                    const t = (i / 6) - 0.5;
-                    const x = t * this.scale * 2;
-                    const sigmoid = 1 / (1 + Math.exp(-t * 6));
-                    const y = (sigmoid - 0.5) * this.scale * 1.5;
-                    
-                    ctx.beginPath();
-                    ctx.arc(x, y, 3, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            drawWave(opacity) {
-                // Quantum wave function
-                ctx.strokeStyle = `rgba(167, 139, 250, ${opacity * 1.1})`;
-                ctx.lineWidth = 2;
-                
-                const waves = 3;
-                for (let w = 0; w < waves; w++) {
-                    ctx.beginPath();
-                    for (let i = 0; i < 150; i++) {
-                        const t = (i / 150) * Math.PI * 4;
-                        const phase = w * Math.PI / 3;
-                        const amplitude = this.scale * 0.3 * (1 - w * 0.2);
-                        const x = (t / (Math.PI * 4)) * this.scale * 2 - this.scale;
-                        const y = Math.sin(t + phase + this.age * 0.05) * amplitude;
-                        
-                        if (i === 0) ctx.moveTo(x, y);
-                        else ctx.lineTo(x, y);
-                    }
-                    ctx.globalAlpha = opacity * (1 - w * 0.3);
-                    ctx.stroke();
-                }
-                ctx.globalAlpha = 1;
-            }
-
-            drawFractal(opacity) {
-                // Recursive tree fractal
-                ctx.strokeStyle = `rgba(0, 255, 136, ${opacity})`;
-                ctx.lineWidth = 2;
-                
-                const drawBranch = (x, y, length, angle, depth) => {
-                    if (depth === 0) return;
-                    
-                    const endX = x + length * Math.cos(angle);
-                    const endY = y + length * Math.sin(angle);
-                    
-                    ctx.beginPath();
-                    ctx.moveTo(x, y);
-                    ctx.lineTo(endX, endY);
-                    ctx.lineWidth = depth * 0.5;
-                    ctx.stroke();
-                    
-                    // Bifurcate
-                    const newLength = length * 0.67;
-                    const angleSpread = Math.PI / 6;
-                    drawBranch(endX, endY, newLength, angle - angleSpread, depth - 1);
-                    drawBranch(endX, endY, newLength, angle + angleSpread, depth - 1);
-                };
-                
-                drawBranch(0, this.scale * 0.4, this.scale * 0.4, -Math.PI / 2, 5);
-            }
-        }
-
-        const forms = [];
-
-        // Create some initial forms
-        for (let i = 0; i < 2; i++) {
-            forms.push(new GeometricForm(
-                Math.random() * canvas.width,
-                Math.random() * canvas.height
-            ));
-        }
-
-        // Mouse interaction
-        let isDrawing = false;
-        canvas.addEventListener('mousedown', () => isDrawing = true);
-        canvas.addEventListener('mouseup', () => isDrawing = false);
-
-        canvas.addEventListener('mousemove', (e) => {
-            if (isDrawing && Math.random() > 0.97) {
-                const equationData = equations[Math.floor(Math.random() * equations.length)];
-                forms.push(new GeometricForm(e.clientX, e.clientY, equationData));
-            }
-        });
-
-        canvas.addEventListener('click', (e) => {
-            const equationData = equations[Math.floor(Math.random() * equations.length)];
-            forms.push(new GeometricForm(e.clientX, e.clientY, equationData));
-            createEquationOverlay(e.clientX, e.clientY, equationData);
-        });
-
-        // Animation
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Update and draw forms
-            forms.forEach((form, index) => {
-                form.grow();
-                form.draw();
-                
-                // Remove completed forms
-                if (form.age >= form.maxAge) {
-                    forms.splice(index, 1);
-                }
-            });
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-
-        // Resize
-        // Neural network animation layer
-        let neurons = [];
-        let particles = [];
-        const neuronCanvas = document.createElement('canvas');
-        const neuronCtx = neuronCanvas.getContext('2d');
-        neuronCanvas.style.position = 'fixed';
-        neuronCanvas.style.top = '0';
-        neuronCanvas.style.left = '0';
-        neuronCanvas.style.width = '100%';
-        neuronCanvas.style.height = '100%';
-        neuronCanvas.style.zIndex = '1';
-        neuronCanvas.style.pointerEvents = 'none';
-        neuronCanvas.style.opacity = '0.4';
-        document.body.insertBefore(neuronCanvas, document.body.firstChild);
-
-        function initNeuralNetwork() {
-            neuronCanvas.width = window.innerWidth;
-            neuronCanvas.height = window.innerHeight;
-            
-            // Create neurons at strategic points
-            const neuronCount = 25;
-            neurons = [];
-            for (let i = 0; i < neuronCount; i++) {
-                neurons.push({
-                    x: Math.random() * neuronCanvas.width,
-                    y: Math.random() * neuronCanvas.height,
-                    vx: (Math.random() - 0.5) * 0.3,
-                    vy: (Math.random() - 0.5) * 0.3,
-                    energy: Math.random(),
-                    pulsePhase: Math.random() * Math.PI * 2
-                });
-            }
-            
-            // Create flowing particles
-            particles = [];
-            for (let i = 0; i < 40; i++) {
-                particles.push({
-                    x: Math.random() * neuronCanvas.width,
-                    y: Math.random() * neuronCanvas.height,
-                    vx: (Math.random() - 0.5) * 2,
-                    vy: (Math.random() - 0.5) * 2,
-                    life: Math.random(),
-                    color: Math.random() > 0.5 ? 'electric-cyan' : 'matrix-green'
-                });
-            }
-        }
-
-        function animateNeuralNetwork() {
-            neuronCtx.clearRect(0, 0, neuronCanvas.width, neuronCanvas.height);
-            
-            // Update and draw neurons
-            neurons.forEach((n, i) => {
-                n.x += n.vx;
-                n.y += n.vy;
-                n.pulsePhase += 0.02;
-                
-                // Bounce off edges
-                if (n.x < 0 || n.x > neuronCanvas.width) n.vx *= -1;
-                if (n.y < 0 || n.y > neuronCanvas.height) n.vy *= -1;
-                
-                // Draw neuron
-                const pulse = Math.sin(n.pulsePhase) * 0.5 + 0.5;
-                neuronCtx.fillStyle = `rgba(0, 217, 255, ${0.3 + pulse * 0.4})`;
-                neuronCtx.beginPath();
-                neuronCtx.arc(n.x, n.y, 2 + pulse * 2, 0, Math.PI * 2);
-                neuronCtx.fill();
-                
-                // Draw connections to nearby neurons
-                neurons.slice(i + 1).forEach(n2 => {
-                    const dx = n2.x - n.x;
-                    const dy = n2.y - n.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (dist < 200) {
-                        const opacity = (1 - dist / 200) * 0.2;
-                        neuronCtx.strokeStyle = `rgba(0, 255, 136, ${opacity})`;
-                        neuronCtx.lineWidth = 1;
-                        neuronCtx.beginPath();
-                        neuronCtx.moveTo(n.x, n.y);
-                        neuronCtx.lineTo(n2.x, n2.y);
-                        neuronCtx.stroke();
-                    }
-                });
-            });
-            
-            // Update and draw particles
-            particles.forEach(p => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.005;
-                
-                if (p.life <= 0) {
-                    p.x = Math.random() * neuronCanvas.width;
-                    p.y = Math.random() * neuronCanvas.height;
-                    p.life = 1;
-                }
-                
-                const color = p.color === 'electric-cyan' 
-                    ? `rgba(0, 217, 255, ${p.life * 0.4})` 
-                    : `rgba(0, 255, 136, ${p.life * 0.4})`;
-                
-                neuronCtx.fillStyle = color;
-                neuronCtx.beginPath();
-                neuronCtx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
-                neuronCtx.fill();
-                
-                // Trail effect
-                neuronCtx.strokeStyle = color;
-                neuronCtx.lineWidth = 0.5;
-                neuronCtx.beginPath();
-                neuronCtx.moveTo(p.x, p.y);
-                neuronCtx.lineTo(p.x - p.vx * 3, p.y - p.vy * 3);
-                neuronCtx.stroke();
-            });
-            
-            requestAnimationFrame(animateNeuralNetwork);
-        }
-
-        initNeuralNetwork();
-        animateNeuralNetwork();
-
-        window.addEventListener('resize', () => {
-            initNeuralNetwork();
-            
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            
+        const gctx = gridCanvas.getContext('2d');
+        function sizeGrid() {
             gridCanvas.width = window.innerWidth;
             gridCanvas.height = window.innerHeight;
-            drawGrid();
-            
-            archCanvas.width = window.innerWidth;
-            archCanvas.height = window.innerHeight;
-            drawArchitecturalSketches();
-        });
+        }
+        function drawGrid() {
+            gctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+            gctx.strokeStyle = 'rgba(245, 242, 237, 0.1)';
+            gctx.lineWidth = 1;
+            const spacing = 42;
+            for (let x = 0; x < gridCanvas.width; x += spacing) {
+                gctx.beginPath();
+                gctx.moveTo(x + (Math.random() - 0.5) * 1.5, 0);
+                gctx.lineTo(x + (Math.random() - 0.5) * 1.5, gridCanvas.height);
+                gctx.stroke();
+            }
+            for (let y = 0; y < gridCanvas.height; y += spacing) {
+                gctx.beginPath();
+                gctx.moveTo(0, y + (Math.random() - 0.5) * 1.5);
+                gctx.lineTo(gridCanvas.width, y + (Math.random() - 0.5) * 1.5);
+                gctx.stroke();
+            }
+        }
+        sizeGrid();
+        drawGrid();
+        window.addEventListener('resize', () => { sizeGrid(); drawGrid(); });
 
-        // Interface
-        const identity = document.getElementById('identity');
-        const proportions = document.getElementById('proportions');
-        const inscription = document.getElementById('inscription');
-        const codices = document.querySelectorAll('.codex');
-        const ratios = document.querySelectorAll('.ratio');
+        const PASSWORD_HASH = '7f4f83ba6004ec25acac8f6a3c2b0bf6022c3ce3e0b5d0d129d687ce976e0f1f'; // demo: "wavehelix!"
+        const loginPanel = document.getElementById('loginPanel');
+        const authState = document.getElementById('authState');
 
-        let interfaceExpanded = false;
+        async function sha256(str) {
+            const data = new TextEncoder().encode(str);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
 
-        identity.querySelector('.name').addEventListener('click', () => {
-            if (!interfaceExpanded) {
-                identity.classList.add('inscribed');
-                proportions.classList.add('visible');
-                inscription.classList.add('hidden');
-                interfaceExpanded = true;
+        function setAuthenticated(value) {
+            if (value) {
+                document.body.classList.add('authenticated');
+                loginPanel.style.display = 'none';
+                authState.textContent = 'Author mode · editing enabled';
+                localStorage.setItem('wh_auth', 'true');
             } else {
-                closeCodex();
-                identity.classList.remove('inscribed');
-                proportions.classList.remove('visible');
-                inscription.classList.remove('hidden');
-                interfaceExpanded = false;
+                document.body.classList.remove('authenticated');
+                loginPanel.style.display = 'grid';
+                authState.textContent = 'Guest view';
+                localStorage.removeItem('wh_auth');
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pass = e.target.password.value;
+            const hash = await sha256(pass);
+            if (hash === PASSWORD_HASH) {
+                setAuthenticated(true);
+                e.target.reset();
+            } else {
+                alert('Incorrect passphrase');
             }
         });
 
-        ratios.forEach(ratio => {
-            ratio.addEventListener('click', () => {
-                const codexId = ratio.dataset.codex + '-codex';
-                
-                codices.forEach(c => c.classList.remove('visible'));
-                ratios.forEach(r => r.classList.remove('active'));
-                
-                document.getElementById(codexId).classList.add('visible');
-                ratio.classList.add('active');
-            });
-        });
+        document.getElementById('logoutBtn').addEventListener('click', () => setAuthenticated(false));
 
-        function closeCodex() {
-            codices.forEach(c => c.classList.remove('visible'));
-            ratios.forEach(r => r.classList.remove('active'));
+        if (localStorage.getItem('wh_auth') === 'true') {
+            setAuthenticated(true);
         }
 
-        // Sketch Canvas functionality
-        const sketchCanvas = document.getElementById('sketchCanvas');
-        const sketchCtx = sketchCanvas.getContext('2d');
-        
-        function initSketchCanvas() {
-            const rect = sketchCanvas.getBoundingClientRect();
-            sketchCanvas.width = rect.width * 2; // Higher resolution
-            sketchCanvas.height = rect.height * 2;
-            sketchCtx.scale(2, 2);
-            
-            // Blue parchment texture
-            sketchCtx.fillStyle = 'rgba(220, 229, 235, 0.3)';
-            sketchCtx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
-        }
-
-        let isSketchDrawing = false;
-        let sketchTool = 'draw';
-        let brushSize = 2;
-        let lastX = 0;
-        let lastY = 0;
-
-        // Tool buttons
-        document.querySelectorAll('.tool-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tool = btn.dataset.tool;
-                
-                if (tool === 'clear') {
-                    initSketchCanvas();
-                    return;
-                }
-                
-                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                sketchTool = tool;
-            });
-        });
-
-        // Brush size
-        document.getElementById('brushSize').addEventListener('input', (e) => {
-            brushSize = parseInt(e.target.value);
-        });
-
-        // Drawing
-        sketchCanvas.addEventListener('mousedown', (e) => {
-            isSketchDrawing = true;
-            const rect = sketchCanvas.getBoundingClientRect();
-            lastX = e.clientX - rect.left;
-            lastY = e.clientY - rect.top;
-        });
-
-        sketchCanvas.addEventListener('mousemove', (e) => {
-            if (!isSketchDrawing) return;
-            
-            const rect = sketchCanvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            const dx = x - lastX;
-            const dy = y - lastY;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            const speed = distance / 2;
-            
-            if (sketchTool === 'draw') {
-                // Quill effect - varies with speed and adds slight bleeding
-                const pressure = Math.max(0.3, 1 - speed * 0.1);
-                const thickness = brushSize * pressure;
-                
-                // Main stroke
-                sketchCtx.beginPath();
-                sketchCtx.moveTo(lastX, lastY);
-                sketchCtx.lineTo(x, y);
-                sketchCtx.strokeStyle = `rgba(26, 31, 46, ${0.5 + pressure * 0.3})`;
-                sketchCtx.lineWidth = thickness;
-                sketchCtx.lineCap = 'round';
-                sketchCtx.lineJoin = 'round';
-                sketchCtx.stroke();
-                
-                // Ink bleed effect - subtle halo
-                sketchCtx.beginPath();
-                sketchCtx.arc(x, y, thickness * 0.8, 0, Math.PI * 2);
-                sketchCtx.fillStyle = `rgba(26, 31, 46, ${0.05 + Math.random() * 0.05})`;
-                sketchCtx.fill();
-                
-                // Random ink spots for texture
-                if (Math.random() > 0.7) {
-                    sketchCtx.beginPath();
-                    sketchCtx.arc(
-                        x + (Math.random() - 0.5) * 2,
-                        y + (Math.random() - 0.5) * 2,
-                        0.5,
-                        0,
-                        Math.PI * 2
-                    );
-                    sketchCtx.fillStyle = `rgba(26, 31, 46, ${0.2 + Math.random() * 0.2})`;
-                    sketchCtx.fill();
-                }
-            } else if (sketchTool === 'erase') {
-                sketchCtx.beginPath();
-                sketchCtx.moveTo(lastX, lastY);
-                sketchCtx.lineTo(x, y);
-                sketchCtx.strokeStyle = 'rgba(220, 229, 235, 0.9)';
-                sketchCtx.lineWidth = brushSize * 3;
-                sketchCtx.lineCap = 'round';
-                sketchCtx.stroke();
-            }
-            
-            lastX = x;
-            lastY = y;
-        });
-
-        sketchCanvas.addEventListener('mouseup', () => {
-            isSketchDrawing = false;
-        });
-
-        sketchCanvas.addEventListener('mouseleave', () => {
-            isSketchDrawing = false;
-        });
-
-        // Initialize sketch canvas when sketch codex is opened
-        const originalCloseCodex = closeCodex;
-        window.closeCodex = function() {
-            originalCloseCodex();
+        const defaults = {
+            thoughts: [
+                { title: 'Order from freedom', date: '2024-10-12', body: 'Networks that reward contribution evolve. Hierarchies that demand obedience calcify. Code inherits the ethics of its creator.' },
+                { title: 'Geometry speaks', date: '2024-11-03', body: 'The golden ratio spiraled through nautilus shells before Fibonacci noticed. I am an archaeologist of the eternal, not an architect of the arbitrary.' }
+            ],
+            articles: [
+                { title: 'On Recursive Beauty', date: '2024-12-01', summary: 'Nautilus, fern, branching lungs—self-similarity as an ethic for code and systems.', link: '' },
+                { title: 'The Vitruvian System', date: '2024-11-07', summary: 'Fundamental geometries as architecture primitives for information, flow, and transformation.', link: '' }
+            ],
+            projects: [
+                { title: 'WaveHelix', status: 'Research · Active', summary: 'A world-model-first architecture: physics → objects → space → time → concepts → analogies → language.', link: 'https://github.com/', code: '// Spiral channels keep object identity; wave phase encodes global laws.' },
+                { title: 'EarnGuard', status: 'Financial Systems · Development', summary: 'Credit optimization through symbiotic networks, not extraction.', link: '', code: '' }
+            ]
         };
 
-        // Watch for sketch codex opening
-        const sketchRatio = document.querySelector('[data-codex="sketch"]');
-        sketchRatio.addEventListener('click', () => {
-            setTimeout(initSketchCanvas, 100);
+        const state = {
+            thoughts: JSON.parse(localStorage.getItem('wh_thoughts') || 'null') || defaults.thoughts,
+            articles: JSON.parse(localStorage.getItem('wh_articles') || 'null') || defaults.articles,
+            projects: JSON.parse(localStorage.getItem('wh_projects') || 'null') || defaults.projects,
+        };
+
+        function persist() {
+            localStorage.setItem('wh_thoughts', JSON.stringify(state.thoughts));
+            localStorage.setItem('wh_articles', JSON.stringify(state.articles));
+            localStorage.setItem('wh_projects', JSON.stringify(state.projects));
+        }
+
+        function renderList(listEl, entries, type) {
+            listEl.innerHTML = '';
+            entries.forEach((entry, idx) => {
+                const card = document.createElement('article');
+                card.className = 'card';
+                card.innerHTML = `
+                    <small>${entry.date || ''}</small>
+                    <h3>${entry.title}</h3>
+                    <p>${entry.summary || entry.body || entry.status || ''}</p>
+                `;
+                if (entry.link) {
+                    const links = document.createElement('div');
+                    links.className = 'links';
+                    const anchor = document.createElement('a');
+                    anchor.href = entry.link;
+                    anchor.target = '_blank';
+                    anchor.rel = 'noreferrer noopener';
+                    anchor.className = 'pill-link';
+                    anchor.textContent = 'Open link';
+                    links.appendChild(anchor);
+                    card.appendChild(links);
+                }
+                if (type === 'projects' && entry.code) {
+                    const pre = document.createElement('pre');
+                    pre.textContent = entry.code;
+                    pre.style.background = 'rgba(0,0,0,0.2)';
+                    pre.style.padding = '0.8rem';
+                    pre.style.whiteSpace = 'pre-wrap';
+                    pre.style.border = '1px solid rgba(245, 242, 237, 0.1)';
+                    pre.style.marginTop = '0.7rem';
+                    pre.style.fontFamily = 'Inconsolata, monospace';
+                    card.appendChild(pre);
+                }
+                if (document.body.classList.contains('authenticated')) {
+                    const remove = document.createElement('button');
+                    remove.textContent = 'Remove';
+                    remove.className = 'btn';
+                    remove.style.marginTop = '0.8rem';
+                    remove.addEventListener('click', () => {
+                        state[type].splice(idx, 1);
+                        persist();
+                        draw();
+                    });
+                    card.appendChild(remove);
+                }
+                listEl.appendChild(card);
+            });
+        }
+
+        function draw() {
+            renderList(document.getElementById('thoughtList'), state.thoughts, 'thoughts');
+            renderList(document.getElementById('articleList'), state.articles, 'articles');
+            renderList(document.getElementById('projectList'), state.projects, 'projects');
+        }
+        draw();
+
+        document.getElementById('thoughtForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            state.thoughts.unshift(data);
+            persist();
+            draw();
+            e.target.reset();
+        });
+
+        document.getElementById('articleForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            state.articles.unshift(data);
+            persist();
+            draw();
+            e.target.reset();
+        });
+
+        document.getElementById('projectForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            state.projects.unshift(data);
+            persist();
+            draw();
+            e.target.reset();
         });
     </script>
 </body>
